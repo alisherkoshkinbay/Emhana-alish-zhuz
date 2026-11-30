@@ -23,7 +23,7 @@ public class BookAppointmentCommand implements Command {
     @Override
     public void undo() {
         if (result == null) {
-            throw new IllegalStateException("command was not executed");
+            throw new IllegalStateException("Команда әлі орындалған жоқ");
         }
         receiver.removeBooking(result.id());
     }
