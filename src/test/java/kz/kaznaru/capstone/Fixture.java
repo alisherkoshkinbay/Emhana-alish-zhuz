@@ -28,6 +28,7 @@ import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.notify.PatientNotifier;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
+import kz.kaznaru.capstone.service.queue.FifoQueueOrder;
 import kz.kaznaru.capstone.service.rules.BookingRule;
 import kz.kaznaru.capstone.service.rules.NoTimeClashRule;
 import kz.kaznaru.capstone.service.rules.NotInPastRule;
