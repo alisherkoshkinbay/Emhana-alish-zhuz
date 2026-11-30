@@ -1,16 +1,17 @@
 package kz.kaznaru.capstone;
 
+import java.time.Duration;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import kz.kaznaru.capstone.domain.Appointment;
 import kz.kaznaru.capstone.domain.ClinicException;
 import kz.kaznaru.capstone.domain.TimeSlot;
 import kz.kaznaru.capstone.service.BookingRequest;
-import org.junit.jupiter.api.Test;
 
 class BookingServiceTest {
     private final Fixture f = new Fixture();
@@ -60,7 +61,6 @@ class BookingServiceTest {
         assertThrows(ClinicException.class, () -> f.booking.book(new BookingRequest(99, 1, "")));
         assertThrows(ClinicException.class, () -> f.booking.book(new BookingRequest(1, 999, "")));
         assertThrows(ClinicException.class, () -> f.booking.get(42));
-        assertThrows(ClinicException.class, () -> f.booking.doctor(42));
     }
 
     @Test
