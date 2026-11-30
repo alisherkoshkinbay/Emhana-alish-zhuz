@@ -3,36 +3,33 @@ package kz.kaznaru.capstone.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import kz.kaznaru.capstone.domain.Appointment;
 import kz.kaznaru.capstone.domain.AppointmentRepository;
 import kz.kaznaru.capstone.domain.AppointmentStatus;
-import kz.kaznaru.capstone.domain.Doctor;
 import kz.kaznaru.capstone.domain.DoctorRepository;
 import kz.kaznaru.capstone.domain.Patient;
 import kz.kaznaru.capstone.domain.PatientRepository;
+import kz.kaznaru.capstone.service.notify.ClinicMessages;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
 
 /** Жақындап қалған қабылдаулар туралы бір реттік еске салғыштар. */
 public class ReminderService {
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd.MM HH:mm");
-
     private final AppointmentRepository appointments;
     private final PatientRepository patients;
-    private final DoctorRepository doctors;
     private final ReminderChannelFactory channels;
     private final Clock clock;
     private final Duration lead;
+    private final ClinicMessages messages;
 
     public ReminderService(AppointmentRepository appointments, PatientRepository patients,
                            DoctorRepository doctors, ReminderChannelFactory channels,
                            Clock clock, Duration lead) {
         this.appointments = appointments;
         this.patients = patients;
-        this.doctors = doctors;
         this.channels = channels;
         this.clock = clock;
         this.lead = lead;
+        this.messages = new ClinicMessages(doctors);
     }
 
     /** @return сәтті жіберілген еске салғыштар саны. */
@@ -59,9 +56,7 @@ public class ReminderService {
         if (p == null) {
             return false;
         }
-        Doctor d = doctors.findById(a.doctorId()).orElse(null);
-        String who = d == null ? "дәрігер" : d.fullName() + " (" + d.room() + "-кабинет)";
-        String text = "Еске салу: " + a.start().format(TIME) + " " + who + " қабылдауы.";
+        String text = messages.reminder(a.start(), a.doctorId());
         return channels.create(p.preferredChannel()).send(p, text);
     }
 }
