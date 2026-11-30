@@ -19,6 +19,7 @@ import kz.kaznaru.capstone.domain.TimeSlot;
 import kz.kaznaru.capstone.service.event.ClinicEvent;
 import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.event.EventType;
+import kz.kaznaru.capstone.service.rules.BookingRule;
 
 /** Жазылу, бас тарту және олардың кері операциялары. Command-тардың receiver-і. */
 public class BookingService {
@@ -28,15 +29,18 @@ public class BookingService {
     private final AppointmentRepository appointments;
     private final EventPublisher events;
     private final Clock clock;
+    private final BookingRule rules;
 
     public BookingService(DoctorRepository doctors, PatientRepository patients, SlotRepository slots,
-                          AppointmentRepository appointments, EventPublisher events, Clock clock) {
+                          AppointmentRepository appointments, EventPublisher events, Clock clock,
+                          BookingRule rules) {
         this.doctors = doctors;
         this.patients = patients;
         this.slots = slots;
         this.appointments = appointments;
         this.events = events;
         this.clock = clock;
+        this.rules = rules;
     }
 
     public List<Doctor> doctors() {
@@ -73,16 +77,7 @@ public class BookingService {
         Patient patient = patient(request.patientId());
         TimeSlot slot = slots.findById(request.slotId())
             .orElseThrow(() -> new ClinicException("Слот табылмады: " + request.slotId()));
-        if (!slot.isFree()) {
-            throw new ClinicException("Слот бос емес");
-        }
-        if (!slot.start().isAfter(LocalDateTime.now(clock))) {
-            throw new ClinicException("Өткен уақытқа жазылуға болмайды");
-        }
-        boolean clash = appointments.findByPatient(patient.id()).stream()
-            .anyMatch(a -> a.isActive() && a.start().equals(slot.start()));
-        if (clash) {
-            throw new ClinicException("Пациенттің осы уақытта басқа жазылуы бар");
+        rules.check(patient, slot);
         }
         Appointment appointment = new Appointment(appointments.nextId(), patient.id(), slot.doctorId(),
             slot.id(), slot.start(), request.complaint());
