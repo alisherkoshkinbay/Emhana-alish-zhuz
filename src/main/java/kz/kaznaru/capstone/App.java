@@ -21,6 +21,7 @@ import kz.kaznaru.capstone.infra.InMemoryAppointmentRepository;
 import kz.kaznaru.capstone.infra.InMemoryDoctorRepository;
 import kz.kaznaru.capstone.infra.InMemoryPatientRepository;
 import kz.kaznaru.capstone.infra.InMemorySlotRepository;
+import kz.kaznaru.capstone.infra.TelegramChannel;
 import kz.kaznaru.capstone.infra.sms.KazSmsGatewayClient;
 import kz.kaznaru.capstone.infra.sms.SmsChannelAdapter;
 import kz.kaznaru.capstone.service.BookingService;
@@ -64,6 +65,7 @@ public final class App {
         KazSmsGatewayClient smsGateway = new KazSmsGatewayClient(out);
         ReminderChannelFactory channels = new ReminderChannelFactory()
             .register("SMS", () -> new SmsChannelAdapter(smsGateway, "KAZCLINIC"))
+            .register("TELEGRAM", () -> new TelegramChannel(out))
             .register("EMAIL", () -> new EmailChannel(out));
 
         EventPublisher events = new EventPublisher();
