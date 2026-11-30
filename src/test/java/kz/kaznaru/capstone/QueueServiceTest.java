@@ -41,4 +41,20 @@ class QueueServiceTest {
         assertThrows(IllegalStateException.class, () -> f.queue.checkIn(a.id()));
         assertThrows(ClinicException.class, () -> f.queue.checkIn(404));
     }
+
+    @Test
+    void checkInOnlyOnAppointmentDay() {
+        Appointment tomorrow = f.book(1, 1, 6);
+        assertThrows(ClinicException.class, () -> f.queue.checkIn(tomorrow.id()));
+    }
+
+    @Test
+    void checkInRejectedWhenMoreThan15MinutesLate() {
+        Appointment late = new Appointment(100, 1, 1, 1, Fixture.NOW.minusMinutes(30), "");
+        f.appointments.save(late);
+        assertThrows(ClinicException.class, () -> f.queue.checkIn(late.id()));
+        Appointment slightlyLate = new Appointment(101, 2, 1, 2, Fixture.NOW.minusMinutes(10), "");
+        f.appointments.save(slightlyLate);
+        assertEquals("A-001", f.queue.checkIn(slightlyLate.id()).ticket());
+    }
 }

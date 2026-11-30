@@ -18,6 +18,7 @@ import kz.kaznaru.capstone.service.event.EventType;
 
 /** Тірі кезек: келгенін белгілеу (талон), шақыру, аяқтау. */
 public class QueueService {
+    static final int LATE_LIMIT_MINUTES = 15;
     private final AppointmentRepository appointments;
     private final DoctorRepository doctors;
     private final EventPublisher events;
@@ -34,7 +35,15 @@ public class QueueService {
 
     public Appointment checkIn(long appointmentId) {
         Appointment a = get(appointmentId);
-        a.checkIn(String.format("A-%03d", ++ticketCounter), LocalDateTime.now(clock));
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (!a.start().toLocalDate().equals(now.toLocalDate())) {
+            throw new ClinicException("Келгенін тек қабылдау күні белгілеуге болады");
+        }
+        if (now.isAfter(a.start().plusMinutes(LATE_LIMIT_MINUTES))) {
+            throw new ClinicException("Пациент кешікті: қабылдау уақытынан " + LATE_LIMIT_MINUTES
+                + " минуттан артық өтіп кетті");
+        }
+        a.checkIn(String.format("A-%03d", ++ticketCounter), now);
         appointments.save(a);
         publish(EventType.CHECKED_IN, a);
         return a;
