@@ -4,10 +4,10 @@ package kz.kaznaru.capstone.domain;
 public record Doctor(long id, String fullName, String specialty, String room) {
     public Doctor {
         if (fullName == null || fullName.isBlank()) {
-            throw new IllegalArgumentException("doctor name must not be blank");
+            throw new IllegalArgumentException("Дәрігердің аты бос болмауы керек");
         }
         if (room == null || room.isBlank()) {
-            throw new IllegalArgumentException("room must not be blank");
+            throw new IllegalArgumentException("Кабинет бос болмауы керек");
         }
     }
 }
