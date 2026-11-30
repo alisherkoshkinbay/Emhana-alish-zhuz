@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.Scanner;
+
 import kz.kaznaru.capstone.domain.AppointmentRepository;
 import kz.kaznaru.capstone.domain.DoctorRepository;
 import kz.kaznaru.capstone.domain.PatientRepository;
@@ -25,6 +26,10 @@ import kz.kaznaru.capstone.service.BookingService;
 import kz.kaznaru.capstone.service.QueueService;
 import kz.kaznaru.capstone.service.ReminderService;
 import kz.kaznaru.capstone.service.ScheduleService;
+import kz.kaznaru.capstone.service.access.AccessProxy;
+import kz.kaznaru.capstone.service.access.ClinicActions;
+import kz.kaznaru.capstone.service.access.CurrentUser;
+import kz.kaznaru.capstone.service.access.DirectClinicActions;
 import kz.kaznaru.capstone.service.command.CommandHistory;
 import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.notify.PatientNotifier;
@@ -67,7 +72,11 @@ public final class App {
         ScheduleService schedule = new ScheduleService(doctors, patients, slots, appointments,
             List.of(new TextScheduleReport(), new CsvScheduleReport()));
 
-        new ConsoleUi(booking, queue, reminders, schedule, new CommandHistory(), board,
+        CommandHistory history = new CommandHistory();
+        CurrentUser user = new CurrentUser();
+        ClinicActions actions = new AccessProxy(new DirectClinicActions(booking, queue, history), booking, user);
+
+        new ConsoleUi(booking, queue, reminders, schedule, history, board, actions, user,
             new Scanner(input, StandardCharsets.UTF_8), out).run();
     }
 }
