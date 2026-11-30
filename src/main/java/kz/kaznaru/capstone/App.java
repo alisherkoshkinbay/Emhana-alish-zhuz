@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 import kz.kaznaru.capstone.domain.AppointmentRepository;
 import kz.kaznaru.capstone.domain.DoctorRepository;
@@ -35,6 +36,7 @@ import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.notify.PatientNotifier;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
+import kz.kaznaru.capstone.service.queue.PriorityQueueOrder;
 import kz.kaznaru.capstone.service.report.CsvScheduleReport;
 import kz.kaznaru.capstone.service.report.TextScheduleReport;
 import kz.kaznaru.capstone.service.rules.BookingRule;
@@ -72,7 +74,8 @@ public final class App {
         BookingRule rules = BookingRule.chain(new SlotIsFreeRule(), new NotInPastRule(clock),
             new NoTimeClashRule(appointments));
         BookingService booking = new BookingService(doctors, patients, slots, appointments, events, clock, rules);
-        QueueService queue = new QueueService(appointments, doctors, events, clock);
+        QueueService queue = new QueueService(appointments, doctors, events, clock,
+            new PriorityQueueOrder(Set.of(3L)));
         ReminderService reminders = new ReminderService(appointments, patients, doctors, channels, clock,
             Duration.ofHours(24));
         ScheduleService schedule = new ScheduleService(doctors, patients, slots, appointments,
