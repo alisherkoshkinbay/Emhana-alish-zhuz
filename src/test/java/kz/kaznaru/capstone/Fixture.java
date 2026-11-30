@@ -28,6 +28,10 @@ import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.notify.PatientNotifier;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
+import kz.kaznaru.capstone.service.rules.BookingRule;
+import kz.kaznaru.capstone.service.rules.NoTimeClashRule;
+import kz.kaznaru.capstone.service.rules.NotInPastRule;
+import kz.kaznaru.capstone.service.rules.SlotIsFreeRule;
 
 /**
  * Тесттерге арналған шағын composition root: бекітілген сағат (2026-11-18 08:00),
@@ -59,7 +63,9 @@ final class Fixture {
         events.subscribe(received::add);
         events.subscribe(board);
         events.subscribe(new PatientNotifier(patients, doctors, channels));
-        booking = new BookingService(doctors, patients, slots, appointments, events, clock);
+        BookingRule rules = BookingRule.chain(new SlotIsFreeRule(), new NotInPastRule(clock),
+            new NoTimeClashRule(appointments));
+        booking = new BookingService(doctors, patients, slots, appointments, events, clock, rules);
         queue = new QueueService(appointments, doctors, events, clock);
         reminders = new ReminderService(appointments, patients, doctors, channels, clock, Duration.ofHours(24));
     }
