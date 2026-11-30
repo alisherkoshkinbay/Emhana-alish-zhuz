@@ -37,6 +37,10 @@ import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
 import kz.kaznaru.capstone.service.report.CsvScheduleReport;
 import kz.kaznaru.capstone.service.report.TextScheduleReport;
+import kz.kaznaru.capstone.service.rules.BookingRule;
+import kz.kaznaru.capstone.service.rules.NoTimeClashRule;
+import kz.kaznaru.capstone.service.rules.NotInPastRule;
+import kz.kaznaru.capstone.service.rules.SlotIsFreeRule;
 import kz.kaznaru.capstone.ui.ConsoleUi;
 
 /** Composition root: the ONLY place allowed to wire concrete classes together. */
@@ -65,7 +69,9 @@ public final class App {
         events.subscribe(board);
         events.subscribe(new PatientNotifier(patients, doctors, channels));
 
-        BookingService booking = new BookingService(doctors, patients, slots, appointments, events, clock);
+        BookingRule rules = BookingRule.chain(new SlotIsFreeRule(), new NotInPastRule(clock),
+            new NoTimeClashRule(appointments));
+        BookingService booking = new BookingService(doctors, patients, slots, appointments, events, clock, rules);
         QueueService queue = new QueueService(appointments, doctors, events, clock);
         ReminderService reminders = new ReminderService(appointments, patients, doctors, channels, clock,
             Duration.ofHours(24));
