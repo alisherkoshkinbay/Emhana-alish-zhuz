@@ -18,8 +18,7 @@ import kz.kaznaru.capstone.service.event.EventType;
 
 /** Тірі кезек: келгенін белгілеу (талон), шақыру, аяқтау. */
 public class QueueService {
-        static final int LATE_LIMIT_MINUTES = 15;
-    
+    static final int LATE_LIMIT_MINUTES = 15;
     private final AppointmentRepository appointments;
     private final DoctorRepository doctors;
     private final EventPublisher events;
