@@ -19,7 +19,7 @@ public final class TimeSlot {
         this.start = Objects.requireNonNull(start, "start");
         this.duration = Objects.requireNonNull(duration, "duration");
         if (duration.isZero() || duration.isNegative()) {
-            throw new IllegalArgumentException("slot duration must be positive");
+            throw new IllegalArgumentException("Слоттың ұзақтығы оң болуы керек");
         }
     }
 
