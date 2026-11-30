@@ -2,7 +2,6 @@ package kz.kaznaru.capstone.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +14,7 @@ import kz.kaznaru.capstone.domain.DoctorRepository;
 import kz.kaznaru.capstone.service.event.ClinicEvent;
 import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.event.EventType;
+import kz.kaznaru.capstone.service.queue.QueueOrder;
 
 /** Тірі кезек: келгенін белгілеу (талон), шақыру, аяқтау. */
 public class QueueService {
@@ -23,14 +23,16 @@ public class QueueService {
     private final DoctorRepository doctors;
     private final EventPublisher events;
     private final Clock clock;
+    private final QueueOrder order;
     private int ticketCounter;
 
     public QueueService(AppointmentRepository appointments, DoctorRepository doctors,
-                        EventPublisher events, Clock clock) {
+                        EventPublisher events, Clock clock, QueueOrder order) {
         this.appointments = appointments;
         this.doctors = doctors;
         this.events = events;
         this.clock = clock;
+        this.order = order;
     }
 
     public Appointment checkIn(long appointmentId) {
@@ -52,7 +54,7 @@ public class QueueService {
     public List<Appointment> waiting(long doctorId) {
         return appointments.findByDoctor(doctorId).stream()
             .filter(a -> a.status() == AppointmentStatus.WAITING)
-            .sorted(Comparator.comparing(Appointment::checkedInAt))
+            .sorted(order.comparator())
             .toList();
     }
 
