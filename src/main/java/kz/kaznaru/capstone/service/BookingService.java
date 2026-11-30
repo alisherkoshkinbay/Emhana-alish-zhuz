@@ -78,7 +78,6 @@ public class BookingService {
         TimeSlot slot = slots.findById(request.slotId())
             .orElseThrow(() -> new ClinicException("Слот табылмады: " + request.slotId()));
         rules.check(patient, slot);
-        }
         Appointment appointment = new Appointment(appointments.nextId(), patient.id(), slot.doctorId(),
             slot.id(), slot.start(), request.complaint());
         slot.occupy(appointment.id());
