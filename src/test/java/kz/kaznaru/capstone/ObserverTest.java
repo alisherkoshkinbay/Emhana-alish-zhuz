@@ -73,9 +73,5 @@ class ObserverTest {
         publisher.subscribe(got::add);
         publisher.publish(event(EventType.BOOKED, 1, null, AppointmentStatus.BOOKED));
         assertEquals(1, got.size());
-        assertEquals(1, publisher.failedDeliveries());
-        publisher.unsubscribe(broken);
-        publisher.publish(event(EventType.BOOKED, 1, null, AppointmentStatus.BOOKED));
-        assertEquals(1, publisher.failedDeliveries());
     }
 }

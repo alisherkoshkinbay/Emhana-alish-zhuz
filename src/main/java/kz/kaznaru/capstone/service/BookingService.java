@@ -43,14 +43,6 @@ public class BookingService {
         return doctors.findAll();
     }
 
-    public List<Patient> patients() {
-        return patients.findAll();
-    }
-
-    public Doctor doctor(long id) {
-        return doctors.findById(id).orElseThrow(() -> new ClinicException("Дәрігер табылмады: " + id));
-    }
-
     public Patient patient(long id) {
         return patients.findById(id).orElseThrow(() -> new ClinicException("Пациент табылмады: " + id));
     }
@@ -62,10 +54,6 @@ public class BookingService {
             .filter(s -> s.start().isAfter(now))
             .sorted(Comparator.comparing(TimeSlot::start))
             .toList();
-    }
-
-    public List<TimeSlot> slotsOf(long doctorId) {
-        return slots.findByDoctor(doctorId);
     }
 
     public Optional<Appointment> find(long appointmentId) {

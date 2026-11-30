@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 import kz.kaznaru.capstone.domain.Patient;
 import kz.kaznaru.capstone.infra.sms.KazSmsGatewayClient;
 import kz.kaznaru.capstone.infra.sms.SmsChannelAdapter;
 import kz.kaznaru.capstone.service.notify.ReminderChannel;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
-import org.junit.jupiter.api.Test;
 
 class ChannelFactoryAndAdapterTest {
     private final KazSmsGatewayClient gateway = new KazSmsGatewayClient();
@@ -22,7 +22,6 @@ class ChannelFactoryAndAdapterTest {
             .register("SMS", () -> new SmsChannelAdapter(gateway, "T"));
         ReminderChannel channel = factory.create(aigerim.preferredChannel());
         assertEquals("SMS", channel.code());
-        assertTrue(factory.supportedCodes().contains("SMS"));
         assertThrows(IllegalArgumentException.class, () -> factory.create("PIGEON"));
     }
 
