@@ -25,6 +25,7 @@ import kz.kaznaru.capstone.infra.TelegramChannel;
 import kz.kaznaru.capstone.infra.sms.KazSmsGatewayClient;
 import kz.kaznaru.capstone.infra.sms.SmsChannelAdapter;
 import kz.kaznaru.capstone.service.BookingService;
+import kz.kaznaru.capstone.service.ClinicFacade;
 import kz.kaznaru.capstone.service.QueueService;
 import kz.kaznaru.capstone.service.ReminderService;
 import kz.kaznaru.capstone.service.ScheduleService;
@@ -36,8 +37,8 @@ import kz.kaznaru.capstone.service.command.CommandHistory;
 import kz.kaznaru.capstone.service.event.EventPublisher;
 import kz.kaznaru.capstone.service.notify.PatientNotifier;
 import kz.kaznaru.capstone.service.notify.ReminderChannelFactory;
-import kz.kaznaru.capstone.service.queue.QueueBoard;
 import kz.kaznaru.capstone.service.queue.PriorityQueueOrder;
+import kz.kaznaru.capstone.service.queue.QueueBoard;
 import kz.kaznaru.capstone.service.report.CsvScheduleReport;
 import kz.kaznaru.capstone.service.report.TextScheduleReport;
 import kz.kaznaru.capstone.service.rules.BookingRule;
@@ -87,7 +88,8 @@ public final class App {
         CurrentUser user = new CurrentUser();
         ClinicActions actions = new AccessProxy(new DirectClinicActions(booking, queue, history), booking, user);
 
-        new ConsoleUi(booking, queue, reminders, schedule, history, board, actions, user,
-            new Scanner(input, StandardCharsets.UTF_8), out).run();
+        ClinicFacade clinic = new ClinicFacade(booking, queue, reminders, schedule, history, board, actions, user);
+
+        new ConsoleUi(clinic, new Scanner(input, StandardCharsets.UTF_8), out).run();
     }
 }
