@@ -9,7 +9,7 @@
 | 2 | **Ұзын әдіс (Long method)** — жазылу алдындағы тексерістер бір әдісте тізіліп тұр, жаңа ереже қосылған сайын әдіс ұзарады | `service/BookingService.java:83–97` | M3: **Chain of Responsibility** |
 | 3 | **Қатты кодталған ереже** — кезек тек келу реті бойынша (FIFO) сұрыпталады | `service/QueueService.java:45` | M3: **Strategy** үлгісі |
 | 4 | **UI тым көп біледі** — консоль мәзірі 8 параметр алады және 6 түрлі класқа тәуелді | `ui/ConsoleUi.java:33` | M3: **Facade** үлгісі |
-| 5 | **Рұқсат тексерілмейді** — кез келген пайдаланушы кез келген жазылудан бас тарта алады (US-09) | `service/BookingService.java:107` (`cancel`) | M3: **Proxy** үлгісі |
+| 5 | **Рұқсат тексерілмейді** — кез келген пайдаланушы кез келген жазылудан бас тарта алады (US-09) | `service/BookingService.java:108` (`cancel`) | M3: **Proxy** үлгісі |
 | 6 | **Өлі код (Dead code)** — ешкім шақырмайтын әдістер | `service/BookingService.java:45` (`patients()`), `:49` (`doctor()`), `:66` (`slotsOf()`) | **Алынды** (PR #24) |
 | 7 | **Артық абстракция (Speculative Generality)** — «болашақта керек болар» деп жазылған, тек тесттер қолданатын мүмкіндіктер | `service/event/EventPublisher.java:12, 18, 33` (`failedDeliveries`, `unsubscribe()`); `service/notify/ReminderChannelFactory.java:30` (`supportedCodes()`) | **Алынды** (PR #24) |
 
