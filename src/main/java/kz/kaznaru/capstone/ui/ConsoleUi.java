@@ -13,8 +13,10 @@ import kz.kaznaru.capstone.service.BookingService;
 import kz.kaznaru.capstone.service.QueueService;
 import kz.kaznaru.capstone.service.ReminderService;
 import kz.kaznaru.capstone.service.ScheduleService;
+import kz.kaznaru.capstone.service.access.ClinicActions;
+import kz.kaznaru.capstone.service.access.CurrentUser;
+import kz.kaznaru.capstone.service.access.Role;
 import kz.kaznaru.capstone.service.command.BookAppointmentCommand;
-import kz.kaznaru.capstone.service.command.CancelAppointmentCommand;
 import kz.kaznaru.capstone.service.command.CommandHistory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
 
@@ -28,18 +30,22 @@ public class ConsoleUi {
     private final ScheduleService schedule;
     private final CommandHistory history;
     private final QueueBoard board;
+    private final ClinicActions actions;
+    private final CurrentUser user;
     private final Scanner in;
     private final PrintStream out;
 
     public ConsoleUi(BookingService booking, QueueService queue, ReminderService reminders,
                      ScheduleService schedule, CommandHistory history, QueueBoard board,
-                     Scanner in, PrintStream out) {
+                     ClinicActions actions, CurrentUser user, Scanner in, PrintStream out) {
         this.booking = booking;
         this.queue = queue;
         this.reminders = reminders;
         this.schedule = schedule;
         this.history = history;
         this.board = board;
+        this.actions = actions;
+        this.user = user;
         this.in = in;
         this.out = out;
     }
@@ -62,9 +68,10 @@ public class ConsoleUi {
 
     private void printMenu() {
         out.println();
+        out.println("Қазір жүйеде: " + user.describe());
         out.println("1) Дәрігерлер  2) Бос слоттар  3) Жазылу  4) Бас тарту  5) Undo");
         out.println("6) Check-in  7) Келесі пациент  8) Аяқтау  9) Кезек экраны");
-        out.println("10) Еске салғыштар  11) Дәрігер кестесі  12) Келмеді  0) Шығу");
+        out.println("10) Еске салғыштар  11) Дәрігер кестесі  12) Келмеді  13) Кіру  0) Шығу");
     }
 
     private void handle(String choice) {
@@ -78,13 +85,13 @@ public class ConsoleUi {
                 out.println("Жазылу #" + a.id() + " құрылды.");
             }
             case "4" -> {
-                history.run(new CancelAppointmentCommand(booking, readLong("Жазылу id: ")));
+                actions.cancel(readLong("Жазылу id: "));
                 out.println("Жазылудан бас тартылды.");
             }
             case "5" -> out.println(history.undoLast().map(d -> "Кері қайтарылды: " + d)
                 .orElse("Кері қайтаратын әрекет жоқ."));
             case "6" -> out.println("Талон: " + queue.checkIn(readLong("Жазылу id: ")).ticket());
-            case "7" -> out.println(queue.callNext(readLong("Дәрігер id: "))
+            case "7" -> out.println(actions.callNext(readLong("Дәрігер id: "))
                 .map(a -> "Шақырылды: " + a.ticket()).orElse("Кезек бос."));
             case "8" -> {
                 queue.complete(readLong("Жазылу id: "));
@@ -98,8 +105,20 @@ public class ConsoleUi {
                 queue.markNoShow(readLong("Жазылу id: "));
                 out.println("«Келмеді» деп белгіленді.");
             }
+            case "13" -> login();
             default -> out.println("Белгісіз пункт.");
         }
+    }
+
+    private void login() {
+        long role = readLong("Рөл (1 — Тіркеуші, 2 — Пациент, 3 — Дәрігер): ");
+        switch ((int) role) {
+            case 1 -> user.login(Role.RECEPTIONIST, 0);
+            case 2 -> user.login(Role.PATIENT, readLong("Пациент id: "));
+            case 3 -> user.login(Role.DOCTOR, readLong("Дәрігер id: "));
+            default -> throw new IllegalArgumentException("Белгісіз рөл");
+        }
+        out.println("Кірдіңіз: " + user.describe());
     }
 
     private void printDoctor(Doctor d) {

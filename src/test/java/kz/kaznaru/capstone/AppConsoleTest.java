@@ -28,6 +28,7 @@ class AppConsoleTest {
             "3", "1", "1", "", "6", "3", "6", "3", "9", "7", "1", "9", "8", "3",
             "10", "11", "1", "text", "11", "1", "csv",
             "3", "2", "2", "", "12", "4", "12", "3",
+            "13", "2", "1", "4", "4", "13", "9", "13", "1",
             "x", "6", "abc", "0", ""));
         assertTrue(out.contains("Др. Гүлнар Сейітова"), out);
         assertTrue(out.contains("Жазылу #1 құрылды."));
@@ -41,6 +42,9 @@ class AppConsoleTest {
         assertTrue(out.contains("Қабылдау аяқталды."));
         assertTrue(out.contains("! cannot check in"), "second check-in is rejected");
         assertTrue(out.contains("«Келмеді» деп белгіленді."), "no-show from the menu");
+        assertTrue(out.contains("Кірдіңіз: Пациент #1"));
+        assertTrue(out.contains("! Қолжетімділік жоқ: Пациент #1"), "patient cannot cancel someone else's booking");
+        assertTrue(out.contains("! Белгісіз рөл"));
         assertTrue(out.contains("Белгісіз пункт."));
         assertTrue(out.contains("! Сан енгізіңіз"));
         assertTrue(out.contains("Сау болыңыз!"));
