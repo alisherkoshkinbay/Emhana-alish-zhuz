@@ -11,9 +11,22 @@ One row per pattern **actually used**. Each row points to real classes and a tes
 | 4 | Command (Behavioral) | 5-дәріс | Тіркеуші қателесіп жазылудан бас тартса, оны дәл бұрынғыдай қайтару керек: күйі, талоны, слоты. Command әр әрекетті жеке объект етеді, ол бұрынғы күйді есте сақтайды | `Command`, `CancelAppointmentCommand`, `BookAppointmentCommand`, `CommandHistory` | `CommandUndoTest` | **Сервисте «соңғы бас тартылған жазылу» өрісін сақтау.** Алмадық, себебі ол тек бір әрекетті қайтарады, ал талон жоғалады |
 | 5 | Template Method (Behavioral) | 6-дәріс | Дәрігер кестесі екі түрде шығады: мәтін және CSV. Екеуінде де қадамдар бірдей (тақырып → жолдар → қорытынды). Ортақ қаңқа бір жерде, әр формат тек өз бөлігін жазады | `ScheduleReport`, `TextScheduleReport`, `CsvScheduleReport` | `ScheduleReportTest` | **Әр форматты бөлек толық жазу.** Алмадық, себебі бірдей код қайталанады |
 
+## Architecture pattern
+### Repository
+Repository бизнес-логиканы деректердің қайда және қалай сақталатынынан бөледі. Сервис тек интерфейсті біледі, сондықтан InMemory сақтауды кейін дерекқорға ауыстырсақ, сервис өзгермейді.
+
+Негізгі кластар:
+- `AppointmentRepository`, `DoctorRepository`, `PatientRepository`, `SlotRepository` — domain қабатындағы интерфейстер.
+- `InMemoryAppointmentRepository`, `InMemoryDoctorRepository`, `InMemoryPatientRepository`, `InMemorySlotRepository` — infra қабатында деректерді жадта сақтайды.
+- `BookingService`, `QueueService` — бизнес-логика, тек интерфейстерді қолданады.
+
+Repository GoF паттерндерінен бөлек, архитектуралық паттерн ретінде қарастырылады ([ADR-0001](adr/0001-layered-architecture.md)).
 ## Rejected patterns
 At least two patterns you considered and decided NOT to use, with the reason (YAGNI). Link the ADR.
 
 | Pattern | Why rejected | ADR |
 |---------|--------------|-----|
-| TODO | TODO | TODO |
+| Abstract Factory | Бізде өзара байланысты объектілер тобын бірге құру қажеттілігі жоқ. Хабарлама арнасын таңдауға Factory Method жеткілікті | [ADR-0001](adr/0001-layered-architecture.md) |
+| Decorator | Хабарлама арналарына логтау қосу үшін қарастырдық. Алмадық, себебі журналды ешкім оқымайды. Керек болса, Observer тыңдаушысы ретінде қосуға болады (YAGNI) | [ADR-0001](adr/0001-layered-architecture.md) |
+| Singleton | Ортақ жасырын объект тесттерді бір-біріне тәуелді етеді. Әр объектінің бір ғана данасын `App` класы өзі құрып, конструктор арқылы береді | [ADR-0001](adr/0001-layered-architecture.md) |
+| Builder | Appointment объектісін жасау үшін қарастырдық. Алмадық: ол тек бір жерде (`BookingService.book`) жасалады, параметрлерді шатастыру қаупін тесттер ұстайды (YAGNI) | [ADR-0001](adr/0001-layered-architecture.md) |
