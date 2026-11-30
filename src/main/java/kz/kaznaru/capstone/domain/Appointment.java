@@ -3,7 +3,10 @@ package kz.kaznaru.capstone.domain;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/** Пациенттің нақты слотқа жазылуы. */
+import kz.kaznaru.capstone.domain.state.AppointmentState;
+import kz.kaznaru.capstone.domain.state.BookedState;
+
+/** Пациенттің нақты слотқа жазылуы. Күйге байланысты ережелерді State объектісі шешеді. */
 public final class Appointment {
     private final long id;
     private final long patientId;
@@ -11,7 +14,7 @@ public final class Appointment {
     private final long slotId;
     private final LocalDateTime start;
     private final String complaint;
-    private AppointmentStatus status = AppointmentStatus.BOOKED;
+    private AppointmentState state = new BookedState();
     private String ticket;
     private LocalDateTime checkedInAt;
     private boolean reminderSent;
@@ -27,52 +30,35 @@ public final class Appointment {
     }
 
     public void cancel() {
-        if (status != AppointmentStatus.BOOKED && status != AppointmentStatus.WAITING) {
-            throw new IllegalStateException("cannot cancel appointment in status " + status);
-        }
-        status = AppointmentStatus.CANCELLED;
+        state = state.cancel();
     }
 
     public void checkIn(String newTicket, LocalDateTime at) {
-        if (status != AppointmentStatus.BOOKED) {
-            throw new IllegalStateException("cannot check in appointment in status " + status);
-        }
-        status = AppointmentStatus.WAITING;
+        state = state.checkIn();
         ticket = newTicket;
         checkedInAt = at;
     }
 
     public void call() {
-        if (status != AppointmentStatus.WAITING) {
-            throw new IllegalStateException("cannot call appointment in status " + status);
-        }
-        status = AppointmentStatus.IN_PROGRESS;
+        state = state.call();
     }
 
     public void complete() {
-        if (status != AppointmentStatus.IN_PROGRESS) {
-            throw new IllegalStateException("cannot complete appointment in status " + status);
-        }
-        status = AppointmentStatus.COMPLETED;
+        state = state.complete();
     }
 
     public void markNoShow() {
-        if (status != AppointmentStatus.BOOKED && status != AppointmentStatus.WAITING) {
-            throw new IllegalStateException("cannot mark no-show in status " + status);
-        }
-        status = AppointmentStatus.NO_SHOW;
+        state = state.markNoShow();
     }
 
     /** Undo үшін: бұрынғы күйді қайтарады (тек Command қолданады). */
     public void restoreStatus(AppointmentStatus previous) {
-        this.status = Objects.requireNonNull(previous);
+        this.state = AppointmentState.of(Objects.requireNonNull(previous));
     }
 
     /** Слотты алып тұратын күй ме (бос емес). */
     public boolean isActive() {
-        return status == AppointmentStatus.BOOKED
-            || status == AppointmentStatus.WAITING
-            || status == AppointmentStatus.IN_PROGRESS;
+        return state.isActive();
     }
 
     public void markReminderSent() {
@@ -104,7 +90,7 @@ public final class Appointment {
     }
 
     public AppointmentStatus status() {
-        return status;
+        return state.status();
     }
 
     public String ticket() {
