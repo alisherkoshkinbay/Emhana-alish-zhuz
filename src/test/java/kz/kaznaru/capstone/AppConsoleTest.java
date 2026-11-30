@@ -40,7 +40,7 @@ class AppConsoleTest {
         assertTrue(out.contains("Шақырылды: A-001"));
         assertTrue(out.contains("A-001  →  101-кабинет"));
         assertTrue(out.contains("Қабылдау аяқталды."));
-        assertTrue(out.contains("! cannot check in"), "second check-in is rejected");
+        assertTrue(out.contains("! «Кезекте» күйінде келгенін белгілеу мүмкін емес"), "second check-in is rejected");
         assertTrue(out.contains("«Келмеді» деп белгіленді."), "no-show from the menu");
         assertTrue(out.contains("Кірдіңіз: Пациент #1"));
         assertTrue(out.contains("! Қолжетімділік жоқ: Пациент #1"), "patient cannot cancel someone else's booking");
