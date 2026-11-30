@@ -22,7 +22,7 @@ public class CancelAppointmentCommand implements Command {
     @Override
     public void undo() {
         if (previous == null) {
-            throw new IllegalStateException("command was not executed");
+            throw new IllegalStateException("Команда әлі орындалған жоқ");
         }
         receiver.restoreCancelled(appointmentId, previous);
     }
