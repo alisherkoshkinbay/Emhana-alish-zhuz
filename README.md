@@ -72,6 +72,7 @@ classDiagram
 ```
 
 ## Patterns used
+Барлық үлгінің UML класс диаграммалары: [docs/uml.md](docs/uml.md)
 See [docs/PATTERN_REGISTER.md](docs/PATTERN_REGISTER.md). Decisions: [docs/adr](docs/adr).
 
 ## Team workflow
