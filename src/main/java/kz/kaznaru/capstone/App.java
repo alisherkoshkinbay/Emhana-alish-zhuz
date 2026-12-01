@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -17,6 +18,8 @@ import kz.kaznaru.capstone.domain.PatientRepository;
 import kz.kaznaru.capstone.domain.SlotRepository;
 import kz.kaznaru.capstone.infra.DemoData;
 import kz.kaznaru.capstone.infra.EmailChannel;
+import kz.kaznaru.capstone.infra.FileAppointmentRepository;
+import kz.kaznaru.capstone.infra.FileSlotRepository;
 import kz.kaznaru.capstone.infra.InMemoryAppointmentRepository;
 import kz.kaznaru.capstone.infra.InMemoryDoctorRepository;
 import kz.kaznaru.capstone.infra.InMemoryPatientRepository;
@@ -53,14 +56,23 @@ public final class App {
 
     public static void main(String[] args) {
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
-        run(System.in, out, Clock.systemDefaultZone());
+        Path dataDir = List.of(args).contains("--storage=file") ? Path.of("data") : null;
+        run(System.in, out, Clock.systemDefaultZone(), dataDir);
     }
 
     static void run(InputStream input, PrintStream out, Clock clock) {
+        run(input, out, clock, null);
+    }
+
+    /** @param dataDir деректер папкасы (файл режимі) немесе null (жад режимі). */
+    static void run(InputStream input, PrintStream out, Clock clock, Path dataDir) {
         DoctorRepository doctors = new InMemoryDoctorRepository();
         PatientRepository patients = new InMemoryPatientRepository();
-        SlotRepository slots = new InMemorySlotRepository();
-        AppointmentRepository appointments = new InMemoryAppointmentRepository();
+        SlotRepository slots = dataDir == null ? new InMemorySlotRepository()
+            : new FileSlotRepository(dataDir.resolve("slots.tsv"));
+        AppointmentRepository appointments = dataDir == null ? new InMemoryAppointmentRepository()
+            : new FileAppointmentRepository(dataDir.resolve("appointments.tsv"));
+        out.println("Сақтау: " + (dataDir == null ? "жадта (бағдарлама жабылғанда өшеді)" : "файлда — " + dataDir));
         DemoData.seed(doctors, patients, slots, clock);
 
         KazSmsGatewayClient smsGateway = new KazSmsGatewayClient(out);

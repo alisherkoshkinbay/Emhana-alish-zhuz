@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+
 import kz.kaznaru.capstone.domain.Doctor;
 import kz.kaznaru.capstone.domain.DoctorRepository;
 import kz.kaznaru.capstone.domain.Patient;
@@ -27,6 +28,9 @@ public final class DemoData {
         patients.save(new Patient(3, "Мадина Омарова", "87053334455", "madina@mail.kz", "SMS"));
         patients.save(new Patient(4, "Нұрлан Әбенов", "+7 707 444 55 66", "nurlan@mail.kz", "EMAIL"));
 
+        if (!slots.findByDoctor(1).isEmpty()) {
+            return; // слоттар файлдан жүктелді — қайта қоспаймыз
+        }
         LocalDateTime nextHour = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS).plusHours(1);
         LocalDateTime tomorrowMorning = nextHour.toLocalDate().plusDays(1).atTime(9, 0);
         for (long doctorId = 1; doctorId <= 3; doctorId++) {
