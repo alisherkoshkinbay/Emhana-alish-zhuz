@@ -4,11 +4,15 @@ import java.util.Optional;
 
 import kz.kaznaru.capstone.domain.Appointment;
 import kz.kaznaru.capstone.domain.ClinicException;
+import kz.kaznaru.capstone.service.BookingRequest;
 import kz.kaznaru.capstone.service.BookingService;
 
 /**
- * Proxy (қорғаушы): нақты орындаушымен бірдей интерфейсі бар, бірақ алдымен рұқсатты
- * тексереді (US-09). Рұқсат болса ғана әрекетті нақты орындаушыға береді.
+ * Proxy (қорғаушы): нақты орындаушымен бірдей интерфейсі бар, бірақ әр қорғалатын әрекеттің
+ * алдында рөлді тексереді (US-09). Рұқсат болса ғана әрекетті нақты орындаушыға береді.
+ *
+ * <p>Ережелер: тіркеуші — бәрін; пациент — тек өзін жазады және өз жазылуынан бас тартады;
+ * дәрігер — тек өз кезегін шақырады, өз пациентін аяқтайды және «келмеді» деп белгілейді.
  */
 public class AccessProxy implements ClinicActions {
     private final ClinicActions target;
@@ -22,26 +26,63 @@ public class AccessProxy implements ClinicActions {
     }
 
     @Override
+    public Appointment book(BookingRequest request) {
+        check(isReceptionist() || isPatient(request.patientId()));
+        return target.book(request);
+    }
+
+    @Override
     public void cancel(long appointmentId) {
-        Appointment a = booking.get(appointmentId);
-        boolean allowed = switch (user.role()) {
-            case RECEPTIONIST -> true;
-            case PATIENT -> a.patientId() == user.id();
-            case DOCTOR -> false;
-        };
-        check(allowed);
+        check(isReceptionist() || isPatient(booking.get(appointmentId).patientId()));
         target.cancel(appointmentId);
     }
 
     @Override
+    public Optional<String> undo() {
+        check(isReceptionist());
+        return target.undo();
+    }
+
+    @Override
+    public Appointment checkIn(long appointmentId) {
+        check(isReceptionist());
+        return target.checkIn(appointmentId);
+    }
+
+    @Override
     public Optional<Appointment> callNext(long doctorId) {
-        boolean allowed = switch (user.role()) {
-            case RECEPTIONIST -> true;
-            case DOCTOR -> doctorId == user.id();
-            case PATIENT -> false;
-        };
-        check(allowed);
+        check(isReceptionist() || isDoctor(doctorId));
         return target.callNext(doctorId);
+    }
+
+    @Override
+    public void complete(long appointmentId) {
+        check(isReceptionist() || isDoctor(booking.get(appointmentId).doctorId()));
+        target.complete(appointmentId);
+    }
+
+    @Override
+    public void markNoShow(long appointmentId) {
+        check(isReceptionist() || isDoctor(booking.get(appointmentId).doctorId()));
+        target.markNoShow(appointmentId);
+    }
+
+    @Override
+    public int sendReminders() {
+        check(isReceptionist());
+        return target.sendReminders();
+    }
+
+    private boolean isReceptionist() {
+        return user.role() == Role.RECEPTIONIST;
+    }
+
+    private boolean isPatient(long patientId) {
+        return user.role() == Role.PATIENT && user.id() == patientId;
+    }
+
+    private boolean isDoctor(long doctorId) {
+        return user.role() == Role.DOCTOR && user.id() == doctorId;
     }
 
     private void check(boolean allowed) {

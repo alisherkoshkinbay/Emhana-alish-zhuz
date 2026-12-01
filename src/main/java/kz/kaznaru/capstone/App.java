@@ -86,9 +86,9 @@ public final class App {
 
         CommandHistory history = new CommandHistory();
         CurrentUser user = new CurrentUser();
-        ClinicActions actions = new AccessProxy(new DirectClinicActions(booking, queue, history), booking, user);
+        ClinicActions actions = new AccessProxy(new DirectClinicActions(booking, queue, reminders, history), booking, user);
 
-        ClinicFacade clinic = new ClinicFacade(booking, queue, reminders, schedule, history, board, actions, user);
+        ClinicFacade clinic = new ClinicFacade(booking, schedule, board, actions, user);
 
         new ConsoleUi(clinic, new Scanner(input, StandardCharsets.UTF_8), out).run();
     }

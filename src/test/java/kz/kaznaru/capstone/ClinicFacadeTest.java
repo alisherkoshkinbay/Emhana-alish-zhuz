@@ -32,10 +32,11 @@ class ClinicFacadeTest {
 
     ClinicFacadeTest() {
         f.events.subscribe(board);
-        clinic = new ClinicFacade(f.booking, f.queue,
-            new ReminderService(f.appointments, f.patients, f.doctors, f.channels, f.clock, Duration.ofHours(24)),
+        ReminderService reminders =
+            new ReminderService(f.appointments, f.patients, f.doctors, f.channels, f.clock, Duration.ofHours(24));
+        clinic = new ClinicFacade(f.booking,
             new ScheduleService(f.doctors, f.patients, f.slots, f.appointments, List.of(new TextScheduleReport())),
-            history, board, new AccessProxy(new DirectClinicActions(f.booking, f.queue, history), f.booking, user),
+            board, new AccessProxy(new DirectClinicActions(f.booking, f.queue, reminders, history), f.booking, user),
             user);
     }
 
