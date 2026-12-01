@@ -7,6 +7,14 @@
       "request": "launch",
       "mainClass": "kz.kaznaru.capstone.App",
       "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Run App (file storage)",
+      "request": "launch",
+      "mainClass": "kz.kaznaru.capstone.App",
+      "args": "--storage=file",
+      "console": "integratedTerminal"
     }
   ]
 }

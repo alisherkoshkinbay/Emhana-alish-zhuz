@@ -8,9 +8,19 @@
 ## Quick start
 ```bash
 mvn verify                      # build + tests + coverage gate
-mvn exec:java -Dexec.mainClass=kz.kaznaru.capstone.App   # or press F5 in VS Code
+
+# Жад режимі (әдепкі): бағдарлама жабылғанда деректер өшеді
+mvn -q compile exec:java -Dexec.mainClass=kz.kaznaru.capstone.App
+
+# Файл режимі: деректер data/ папкасында сақталады, қайта ашқанда жоғалмайды
+mvn -q compile exec:java -Dexec.mainClass=kz.kaznaru.capstone.App -Dexec.args="--storage=file"
 ```
 
+VS Code: **Run and Debug** (Ctrl+Shift+D) → `Run App` (жад) немесе `Run App (file storage)` (файл).
+
+## Test coverage
+JaCoCo (CI, `mvn verify`): **97%** instructions, **88%** branches, **98%** lines (851 жолдың 833-і). Минималды шек — 60% (pom.xml).
+Есеп: Actions → соңғы жасыл жүргізілім → Summary → Artifacts → `jacoco-report` → `index.html`.
 ## Architecture
 <!-- Insert a Mermaid class/component diagram here. -->
 ```mermaid
