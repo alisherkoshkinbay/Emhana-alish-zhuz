@@ -10,33 +10,24 @@ import kz.kaznaru.capstone.domain.TimeSlot;
 import kz.kaznaru.capstone.service.access.ClinicActions;
 import kz.kaznaru.capstone.service.access.CurrentUser;
 import kz.kaznaru.capstone.service.access.Role;
-import kz.kaznaru.capstone.service.command.BookAppointmentCommand;
-import kz.kaznaru.capstone.service.command.CommandHistory;
 import kz.kaznaru.capstone.service.queue.QueueBoard;
 
 /**
- * Facade (4-дәріс): консоль үшін бір кіру нүктесі. Ішкі сервистерді (жазылу, кезек, еске салу,
- * кесте, undo тарихы) біріктіреді. Рұқсат қажет әрекеттерді Proxy (ClinicActions) арқылы
- * жібереді — бұл Facade + Proxy комбинациясы.
+ * Facade (4-дәріс): консоль үшін бір кіру нүктесі. Оқу әрекеттерін (дәрігерлер, слоттар, кезек
+ * экраны, кесте) сервистерден алады, ал күйді өзгертетін барлық әрекетті Proxy (ClinicActions)
+ * арқылы жібереді — бұл Facade + Proxy комбинациясы.
  */
 public class ClinicFacade {
     private final BookingService booking;
-    private final QueueService queue;
-    private final ReminderService reminders;
     private final ScheduleService schedule;
-    private final CommandHistory history;
     private final QueueBoard board;
     private final ClinicActions actions;
     private final CurrentUser user;
 
-    public ClinicFacade(BookingService booking, QueueService queue, ReminderService reminders,
-                        ScheduleService schedule, CommandHistory history, QueueBoard board,
+    public ClinicFacade(BookingService booking, ScheduleService schedule, QueueBoard board,
                         ClinicActions actions, CurrentUser user) {
         this.booking = booking;
-        this.queue = queue;
-        this.reminders = reminders;
         this.schedule = schedule;
-        this.history = history;
         this.board = board;
         this.actions = actions;
         this.user = user;
@@ -51,8 +42,7 @@ public class ClinicFacade {
     }
 
     public Appointment book(long patientId, long slotId, String complaint) {
-        BookingRequest request = new BookingRequest(patientId, slotId, complaint);
-        return history.run(new BookAppointmentCommand(booking, request)).result();
+        return actions.book(new BookingRequest(patientId, slotId, complaint));
     }
 
     public void cancel(long appointmentId) {
@@ -60,11 +50,11 @@ public class ClinicFacade {
     }
 
     public Optional<String> undo() {
-        return history.undoLast();
+        return actions.undo();
     }
 
     public String checkIn(long appointmentId) {
-        return queue.checkIn(appointmentId).ticket();
+        return actions.checkIn(appointmentId).ticket();
     }
 
     public Optional<Appointment> callNext(long doctorId) {
@@ -72,19 +62,19 @@ public class ClinicFacade {
     }
 
     public void complete(long appointmentId) {
-        queue.complete(appointmentId);
+        actions.complete(appointmentId);
     }
 
     public void markNoShow(long appointmentId) {
-        queue.markNoShow(appointmentId);
+        actions.markNoShow(appointmentId);
+    }
+
+    public int sendReminders() {
+        return actions.sendReminders();
     }
 
     public List<String> queueScreen() {
         return board.render();
-    }
-
-    public int sendReminders() {
-        return reminders.sendDueReminders();
     }
 
     public Set<String> scheduleFormats() {
