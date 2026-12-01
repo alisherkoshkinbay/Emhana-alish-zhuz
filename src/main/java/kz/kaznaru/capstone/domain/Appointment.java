@@ -29,6 +29,17 @@ public final class Appointment {
         this.complaint = complaint == null ? "" : complaint;
     }
 
+        /** Сақталған жазбадан объектіні қайта құрастыру (тек Repository қолданады). */
+    public static Appointment restore(long id, long patientId, long doctorId, long slotId, LocalDateTime start,
+                                      String complaint, AppointmentStatus status, String ticket,
+                                      LocalDateTime checkedInAt, boolean reminderSent) {
+        Appointment a = new Appointment(id, patientId, doctorId, slotId, start, complaint);
+        a.state = AppointmentState.of(Objects.requireNonNull(status));
+        a.ticket = ticket;
+        a.checkedInAt = checkedInAt;
+        a.reminderSent = reminderSent;
+        return a;
+    }
     public void cancel() {
         state = state.cancel();
     }
